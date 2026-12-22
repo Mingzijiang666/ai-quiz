@@ -560,7 +560,7 @@
     }
 
     let submitBtn = '';
-    if (isPractice && !checked && (q.type === 'multi' || q.type === 'fill')) {
+    if (isPractice && !checked) {
       submitBtn = '<div class="quiz-actions"><button class="btn primary" id="submitBtn">提交答案</button></div>';
     }
 
@@ -626,11 +626,7 @@
           ans.selected = k;
         }
         save();
-        if (session.mode === 'practice' && (q.type === 'single' || q.type === 'judge')) {
-          gradeCurrent();
-        } else {
-          renderQuiz();
-        }
+        renderQuiz();
       };
     });
 
@@ -659,6 +655,7 @@
         }
       }
       if (q.type === 'multi' && !(ans.multi && ans.multi.length)) { toast('请选择答案'); return; }
+      if ((q.type === 'single' || q.type === 'judge') && !ans.selected) { toast('请选择答案'); return; }
       gradeCurrent();
     };
 
