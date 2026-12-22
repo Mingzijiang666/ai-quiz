@@ -559,13 +559,13 @@
       fb += explainHTML(q, item, true);
     }
 
-    let submitBtn = '';
-    if (isPractice && !checked) {
-      submitBtn = '<div class="quiz-actions"><button class="btn primary" id="submitBtn">提交答案</button></div>';
-    }
-
     const isMarked = !!session.marks[item.qid];
     const last = session.index === total - 1;
+    const showSubmit = isPractice && !checked;
+    const nextId = (!isPractice && last) ? 'submitExamBtn' : 'nextBtn';
+    const nextLabel = isPractice
+      ? (last ? '完成练习' : '下一题')
+      : (last ? '交卷' : '下一题');
 
     main.innerHTML =
       '<div class="quiz-top">' +
@@ -579,18 +579,14 @@
       '</div>' +
       (q.type === 'fill' ? '<div class="stem">' + body + '</div>' : body) +
       fb +
-      submitBtn +
       '<div class="quiz-actions">' +
       '<button class="btn" id="prevBtn"' + (session.index === 0 ? ' disabled' : '') + '>上一题</button>' +
       '<button class="mark-btn' + (isMarked ? ' on' : '') + '" id="markBtn">' + (isMarked ? '★ 已标记' : '☆ 标记') + '</button>' +
       '<span class="spacer"></span>' +
-      (isPractice
-        ? (last
-          ? '<button class="btn primary" id="nextBtn">完成练习</button>'
-          : '<button class="btn primary" id="nextBtn">下一题</button>')
-        : (last
-          ? '<button class="btn primary" id="submitExamBtn">交卷</button>'
-          : '<button class="btn primary" id="nextBtn">下一题</button>')) +
+      '<div class="next-col">' +
+      (showSubmit ? '<button class="btn primary" id="submitBtn">提交答案</button>' : '') +
+      '<button class="btn primary" id="' + nextId + '">' + nextLabel + '</button>' +
+      '</div>' +
       '</div>' +
       '</div>' +
       (session.mode === 'exam' ? '<div class="muted" style="text-align:center;margin-top:6px">模拟考试：交卷后统一判分与显示解析</div>' : '');

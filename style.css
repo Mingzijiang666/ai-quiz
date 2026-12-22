@@ -141,7 +141,9 @@ select{max-width:100%}
 .explain-ok{color:var(--ok)}
 .explain-bad{color:var(--bad)}
 
-.quiz-actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
+.quiz-actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:flex-start}
+.quiz-actions .next-col{display:flex; flex-direction:column; gap:8px; align-items:stretch}
+.quiz-actions .next-col .btn{min-width:104px; text-align:center}
 .quiz-actions .spacer{flex:1}
 .mark-btn{border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 9px; font-size:13px; color:var(--muted)}
 .mark-btn.on{color:var(--warn); border-color:#fcd34d; background:#fffbeb}
