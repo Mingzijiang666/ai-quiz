@@ -158,6 +158,7 @@
       if (currentView === 'quiz') startTimer();
     }
     else if (v === 'result') renderResult();
+    updateQuizBar();
     window.scrollTo(0, 0);
   }
 
@@ -189,6 +190,49 @@
     } else {
       el.textContent = fmtTime(ms);
     }
+  }
+
+  /* ---------------- session stats bar ---------------- */
+  function quizBarStats() {
+    if (!session || !session.items) return null;
+    const exam = session.mode === 'exam';
+    const submitted = !!session.finished;
+    let answered = 0, graded = 0, correct = 0, wrong = 0;
+    session.items.forEach(function (it) {
+      const a = session.answers[it.qid];
+      if (!a) return;
+      if (isAnswered(it, a)) answered++;
+      if (a.checked && !a.unanswered) {
+        graded++;
+        if (a.correct) correct++; else wrong++;
+      }
+    });
+    if (exam && !submitted) {
+      return { answered: answered, showScore: false, correct: 0, wrong: 0, rate: 0 };
+    }
+    return {
+      answered: answered,
+      showScore: true,
+      correct: correct,
+      wrong: wrong,
+      rate: graded ? Math.round(correct / graded * 100) : 0
+    };
+  }
+
+  function updateQuizBar() {
+    const bar = document.getElementById('quizBar');
+    if (!bar) return;
+    const visible = (currentView === 'quiz' || currentView === 'result') && !!session && session.items && session.items.length > 0;
+    bar.hidden = !visible;
+    document.body.classList.toggle('has-bar', visible);
+    if (!visible) return;
+    const s = quizBarStats();
+    if (!s) return;
+    const done = s.showScore ? (s.correct + s.wrong) : s.answered;
+    document.getElementById('qbDone').textContent = done;
+    document.getElementById('qbOk').textContent = s.showScore ? s.correct : '—';
+    document.getElementById('qbBad').textContent = s.showScore ? s.wrong : '—';
+    document.getElementById('qbRate').textContent = s.showScore ? s.rate + '%' : '—';
   }
 
   /* ---------------- home ---------------- */
@@ -552,6 +596,7 @@
       (session.mode === 'exam' ? '<div class="muted" style="text-align:center;margin-top:6px">模拟考试：交卷后统一判分与显示解析</div>' : '');
 
     updateTimer();
+    updateQuizBar();
 
     document.getElementById('quitBtn').onclick = function () {
       if (confirm('退出到首页？当前进度会保留，可在首页继续。')) {
@@ -594,6 +639,7 @@
         const bi = +inp.dataset.blank;
         ans.fills[bi] = inp.value;
         save();
+        updateQuizBar();
       };
       inp.onkeydown = function (e) {
         if (e.key === 'Enter' && isPractice && !checked) {
@@ -821,6 +867,7 @@
 
     document.getElementById('backHome').onclick = function () { showView('home'); };
     document.getElementById('wrongRedo').onclick = startWrongRedo;
+    updateQuizBar();
   }
 
   /* ---------------- wrong book ---------------- */
