@@ -19,6 +19,10 @@ img{max-width:100%}
   padding:10px 14px;
 }
 .brand{font-weight:700; font-size:17px; color:var(--accent); white-space:nowrap}
+.brand .subject-sel{
+  border:none; background:transparent; color:var(--accent); font-weight:700; font-size:17px;
+  padding:2px 0; max-width:46vw; cursor:pointer;
+}
 .nav{display:flex; gap:6px}
 .nav button{
   border:none; background:transparent; color:var(--muted); padding:7px 12px; border-radius:10px;

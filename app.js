@@ -1,11 +1,18 @@
 (function () {
   'use strict';
 
-  const BANK = window.QUESTION_BANK || [];
-  const BY_ID = new Map(BANK.map(function (q) { return [q.sources[0], q]; }));
   const TYPE_ORDER = ['single', 'multi', 'judge', 'fill'];
   const TYPE_LABEL = { single: '单选题', multi: '多选题', judge: '判断题', fill: '填空题' };
-  const STORE_KEY = 'aiQuizState_v1';
+  const SUBJECTS = [
+    { id: 'ai', name: 'AI 引论', bank: window.QUESTION_BANK || [], store: 'aiQuizState_v1', defaults: { single: 10, multi: 0, judge: 5, fill: 5 } },
+    { id: 'marx', name: '马原', bank: window.MARX_QUESTION_BANK || [], store: 'aiQuizState_v1_marx', defaults: { single: 10, multi: 5, judge: 5, fill: 0 } }
+  ];
+  let subjectId = localStorage.getItem('quizSubject') || 'ai';
+  let SUBJ = SUBJECTS.filter(function (s) { return s.id === subjectId; })[0] || SUBJECTS[0];
+  subjectId = SUBJ.id;
+  let BANK = SUBJ.bank;
+  let BY_ID = new Map(BANK.map(function (q) { return [q.sources[0], q]; }));
+  let STORE_KEY = SUBJ.store;
 
   const main = document.getElementById('main');
   const nav = document.getElementById('nav');
@@ -19,7 +26,7 @@
   function defaultSettings() {
     return {
       mode: 'practice',
-      counts: { single: 10, multi: 0, judge: 5, fill: 5 },
+      counts: Object.assign({}, SUBJ.defaults),
       scope: 'all',
       shuffle: true,
       timeLimitMin: 0
@@ -53,6 +60,24 @@
 
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function setSubject(id) {
+    const s = SUBJECTS.filter(function (x) { return x.id === id; })[0];
+    if (!s || s.id === subjectId) return;
+    save();
+    subjectId = s.id;
+    SUBJ = s;
+    BANK = s.bank;
+    BY_ID = new Map(BANK.map(function (q) { return [q.sources[0], q]; }));
+    STORE_KEY = s.store;
+    try { localStorage.setItem('quizSubject', subjectId); } catch (e) { /* ignore */ }
+    state = loadState();
+    session = state.active && !state.active.finished ? state.active : null;
+    stopTimer();
+    currentView = 'home';
+    document.title = s.name + '刷题';
+    showView('home');
   }
 
   let toastTimer = null;
@@ -252,7 +277,7 @@
       activeHtml +
       '<div class="card">' +
       '<h2>开始刷题</h2>' +
-      '<div class="muted" style="margin-bottom:10px">题库共 ' + BANK.length + ' 题（单选 ' + totalBank.single + ' · 判断 ' + totalBank.judge + ' · 填空 ' + totalBank.fill + '）· 每题每个选项均附详细解析</div>' +
+      '<div class="muted" style="margin-bottom:10px">题库共 ' + BANK.length + ' 题（单选 ' + totalBank.single + (totalBank.multi ? ' · 多选 ' + totalBank.multi : '') + ' · 判断 ' + totalBank.judge + (totalBank.fill ? ' · 填空 ' + totalBank.fill : '') + '）</div>' +
       '<div class="mode-row">' +
       '<button class="mode-opt ' + (st.mode === 'practice' ? 'active' : '') + '" data-mode="practice">练习模式<small>答完即时显示对错和解析</small></button>' +
       '<button class="mode-opt ' + (st.mode === 'exam' ? 'active' : '') + '" data-mode="exam">模拟考试<small>交卷后统一判分</small></button>' +
@@ -272,7 +297,7 @@
         return '<div class="row"><label>' + TYPE_LABEL[t] + ' <span class="muted">（可用 ' + avail[t] + ' 题）</span></label><input type="number" id="cnt-' + t + '" min="0" value="' + (st.counts[t] || 0) + '"' + dis + '></div>';
       }).join('') +
       '<div class="quiz-actions"><button class="btn primary block" id="startBtn">开始答题</button></div>' +
-      '<p class="muted" style="margin-top:8px">抽题顺序固定为单选→判断→填空，每类内部随机抽取；选项每次乱序。</p>' +
+      '<p class="muted" style="margin-top:8px">抽题顺序固定为单选→多选→判断→填空，每类内部随机抽取；选项每次乱序。</p>' +
       '</div>';
 
     if (active) {
@@ -999,7 +1024,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ai-quiz-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.download = subjectId + '-quiz-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     a.click();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
@@ -1038,6 +1063,23 @@
   }
 
   /* ---------------- boot ---------------- */
+  const subjectSel = document.getElementById('subjectSel');
+  if (subjectSel) {
+    subjectSel.innerHTML = SUBJECTS.map(function (s) {
+      return '<option value="' + s.id + '"' + (s.id === subjectId ? ' selected' : '') + '>' + s.name + '</option>';
+    }).join('');
+    subjectSel.onchange = function () {
+      if (currentView === 'quiz' && session && !session.finished) {
+        if (!confirm('切换科目会离开当前答题，进度已保留，确定切换？')) {
+          subjectSel.value = subjectId;
+          return;
+        }
+      }
+      setSubject(subjectSel.value);
+    };
+  }
+  document.title = SUBJ.name + '刷题';
+
   nav.addEventListener('click', function (e) {
     const b = e.target.closest('button');
     if (!b) return;
