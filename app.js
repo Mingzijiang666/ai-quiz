@@ -6,7 +6,8 @@
   const SUBJECTS = [
     { id: 'ai', name: 'AI 引论', bank: window.QUESTION_BANK || [], store: 'aiQuizState_v1', defaults: { single: 10, multi: 0, judge: 5, fill: 5 } },
     { id: 'marx', name: '马原', bank: window.MARX_QUESTION_BANK || [], store: 'aiQuizState_v1_marx', defaults: { single: 10, multi: 5, judge: 5, fill: 0 } },
-    { id: 'marx-ch4', name: '资本主义的本质及规律', bank: window.MARX_CH4_QUESTION_BANK || [], store: 'aiQuizState_v1_marx_ch4', defaults: { single: 10, multi: 5, judge: 5, fill: 0 } }
+    { id: 'marx-ch4', name: '资本主义的本质及规律', bank: window.MARX_CH4_QUESTION_BANK || [], store: 'aiQuizState_v1_marx_ch4', defaults: { single: 10, multi: 5, judge: 5, fill: 0 } },
+    { id: 'c', name: 'C 语言', bank: window.C_QUESTION_BANK || [], store: 'aiQuizState_v1_c', defaults: { single: 10, multi: 5, fill: 5 } }
   ];
   let subjectId = localStorage.getItem('quizSubject') || 'ai';
   let SUBJ = SUBJECTS.filter(function (s) { return s.id === subjectId; })[0] || SUBJECTS[0];
@@ -498,13 +499,13 @@
     const disabled = checked ? ' disabled' : '';
     const n = q.answers.length;
     const hasImg = (q.stem || '').indexOf('{{img}}') >= 0;
-    const markers = ((q.stem || '').match(/（\s*）|\(\)|_{2,}/g) || []).length;
+    const markers = ((q.stem || '').match(/（\s*）|_{2,}/g) || []).length;
     let html = '';
     if (!hasImg && markers === n) {
-      const parts = (q.stem || '').split(/(（\s*）|\(\)|_{2,})/);
+      const parts = (q.stem || '').split(/(（\s*）|_{2,})/);
       let bi = 0;
       parts.forEach(function (p) {
-        if (/^（\s*）$|^\(\)$|^_{2,}$/.test(p)) {
+        if (/^（\s*）$|^_{2,}$/.test(p)) {
           html += '<input class="blank-input" data-blank="' + bi + '" value="' + esc(ans.fills[bi] || '') + '"' + disabled + '>';
           bi++;
         } else {
